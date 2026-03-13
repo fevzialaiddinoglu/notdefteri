@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kişisel Not Defterim</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--dark);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            color: white;
+        }
+
+        header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .module-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: var(--shadow-lg);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .module-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .module-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        .module-card.active {
+            display: block;
+        }
+
+        .module-card.hidden {
+            display: none;
+        }
+
+        .module-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .module-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+
+        .module-desc {
+            color: var(--gray);
+            font-size: 0.95rem;
+        }
+
+        .module-count {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--primary);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        /* Module Detail View */
+        .module-detail {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 25px;
+            padding: 30px;
+            margin-top: 20px;
+            box-shadow: var(--shadow-lg);
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        .module-detail.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .detail-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--dark);
+        }
+
+        .back-btn {
+            background: var(--gray);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            background: var(--dark);
+            transform: translateX(-3px);
+        }
+
+        /* Not Defteri Specific Styles */
+        .add-note-btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .add-note-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.6);
+        }
+
+        .notes-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            color: var(--gray);
+            border-radius: 8px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+            font-weight: 600;
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -12px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--primary);
+            border-radius: 3px;
+        }
+
+        .notes-container {
+            display: grid;
+            gap: 15px;
+        }
+
+        .note-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--primary);
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .note-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .note-card.completed {
+            border-left-color: var(--success);
+            opacity: 0.8;
+            background: #f0fdf4;
+        }
+
+        .note-card.has-alarm {
+            border-left-color: var(--warning);
+        }
+
+        .note-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 10px;
+        }
+
+        .note-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--dark);
+        }
+
+        .note-time {
+            font-size: 0.8rem;
+            color: var(--gray);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .note-content {
+            color: #475569;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .note-alarm {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #fef3c7;
+            color: #92400e;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-bottom: 10px;
+        }
+
+        .note-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .complete-btn {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .complete-btn:hover {
+            background: #a7f3d0;
+        }
+
+        .delete-btn {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .delete-btn:hover {
+            background: #fecaca;
+        }
+
+        .completed-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: var(--success);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: var(--shadow-lg);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--dark);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        .form-input, .form-textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .form-input:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .alarm-section {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .alarm-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+            background: #cbd5e1;
+            border-radius: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: var(--primary);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: all 0.3s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .toggle-switch.active::after {
+            left: 26px;
+        }
+
+        .alarm-datetime {
+            display: none;
+            margin-top: 10px;
+        }
+
+        .alarm-datetime.show {
+            display: block;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: var(--dark);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+
+        /* Alarm Notification */
+        .alarm-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: var(--shadow-lg);
+            display: none;
+            z-index: 2000;
+            border-left: 5px solid var(--warning);
+            max-width: 350px;
+            animation: slideInRight 0.5s ease;
+        }
+
+        .alarm-notification.active {
+            display: block;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .alarm-notification-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            color: var(--warning);
+            font-weight: 700;
+        }
+
+        .alarm-notification-text {
+            color: var(--dark);
+            margin-bottom: 15px;
+        }
+
+        .alarm-close-btn {
+            background: var(--warning);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        /* Content Cards for Other Modules */
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .content-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .content-card h3 {
+            font-family: 'Playfair Display', serif;
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+
+        .content-card p {
+            color: var(--gray);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .add-content-btn {
+            background: linear-gradient(135deg, var(--success), #059669);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+        .add-content-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--gray);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2rem;
+            }
+
+            .modules-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .detail-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📝 Kişisel Not Defterim</h1>
+            <p>Düşüncelerinizi, şiirlerinizi, kitaplarınızı ve daha fazlasını burada saklayın</p>
+        </header>
+
+        <!-- Main Modules Grid -->
+        <div class="modules-grid" id="modulesGrid">
+            <div class="module-card" onclick="openModule('notes')">
+                <div class="module-count" id="notesCount">0</div>
+                <div class="module-icon">📝</div>
+                <h2 class="module-title">Not Defteri</h2>
+                <p class="module-desc">Günlük notlarınızı alın, alarm kurun ve tamamlananları takip edin</p>
+            </div>
+
+            <div class="module-card" onclick="openModule('poems')">
+                <div class="module-count" id="poemsCount">0</div>
+                <div class="module-icon">📜</div>
+                <h2 class="module-title">Şiirler</h2>
+                <p class="module-desc">Kendi şiirlerinizi ve sevdiğiniz şiirleri kaydedin</p>
+            </div>
+
+            <div class="module-card" onclick="openModule('books')">
+                <div class="module-count" id="booksCount">0</div>
+                <div class="module-icon">📚</div>
+                <h2 class="module-title">Kitaplar</h2>
+                <p class="module-desc">Okuduğunuz ve okumak istediğiniz kitapları listeleyin</p>
+            </div>
+
+            <div class="module-card" onclick="openModule('songs')">
+                <div class="module-count" id="songsCount">0</div>
+                <div class="module-icon">🎵</div>
+                <h2 class="module-title">Şarkılar</h2>
+                <p class="module-desc">Sevdiğiniz şarkıları ve çalma listelerinizi oluşturun</p>
+            </div>
+
+            <div class="module-card" onclick="openModule('essays')">
+                <div class="module-count" id="essaysCount">0</div>
+                <div class="module-icon">✍️</div>
+                <h2 class="module-title">Denemeler</h2>
+                <p class="module-desc">Yazdığınız denemeleri ve makaleleri arşivleyin</p>
+            </div>
+
+            <div class="module-card" onclick="openModule('projects')">
+                <div class="module-count" id="projectsCount">0</div>
+                <div class="module-icon">🚀</div>
+                <h2 class="module-title">Projeler</h2>
+                <p class="module-desc">Projelerinizi planlayın ve gelişimlerini takip edin</p>
+            </div>
+        </div>
+
+        <!-- Not Defteri Module Detail -->
+        <div class="module-detail" id="notesModule">
+            <div class="detail-header">
+                <h2 class="detail-title">📝 Not Defteri</h2>
+                <button class="back-btn" onclick="backToModules()">
+                    ← Geri Dön
+                </button>
+            </div>
+
+            <button class="add-note-btn" onclick="openNoteModal()">
+                <span>+</span> Yeni Not Ekle
+            </button>
+
+            <div class="notes-tabs">
+                <button class="tab-btn active" onclick="switchTab('active')">Aktif Notlar</button>
+                <button class="tab-btn" onclick="switchTab('completed')">Tamamlanan Notlar</button>
+            </div>
+
+            <div class="notes-container" id="activeNotes">
+                <!-- Active notes will be rendered here -->
+            </div>
+
+            <div class="notes-container" id="completedNotes" style="display: none;">
+                <!-- Completed notes will be rendered here -->
+            </div>
+        </div>
+
+        <!-- Other Modules Detail (Simplified) -->
+        <div class="module-detail" id="poemsModule">
+            <div class="detail-header">
+                <h2 class="detail-title">📜 Şiirler</h2>
+                <button class="back-btn" onclick="backToModules()">← Geri Dön</button>
+            </div>
+            <button class="add-content-btn" onclick="addContent('poem')">+ Yeni Şiir Ekle</button>
+            <div class="content-grid" id="poemsList"></div>
+        </div>
+
+        <div class="module-detail" id="booksModule">
+            <div class="detail-header">
+                <h2 class="detail-title">📚 Kitaplar</h2>
+                <button class="back-btn" onclick="backToModules()">← Geri Dön</button>
+            </div>
+            <button class="add-content-btn" onclick="addContent('book')">+ Yeni Kitap Ekle</button>
+            <div class="content-grid" id="booksList"></div>
+        </div>
+
+        <div class="module-detail" id="songsModule">
+            <div class="detail-header">
+                <h2 class="detail-title">🎵 Şarkılar</h2>
+                <button class="back-btn" onclick="backToModules()">← Geri Dön</button>
+            </div>
+            <button class="add-content-btn" onclick="addContent('song')">+ Yeni Şarkı Ekle</button>
+            <div class="content-grid" id="songsList"></div>
+        </div>
+
+        <div class="module-detail" id="essaysModule">
+            <div class="detail-header">
+                <h2 class="detail-title">✍️ Denemeler</h2>
+                <button class="back-btn" onclick="backToModules()">← Geri Dön</button>
+            </div>
+            <button class="add-content-btn" onclick="addContent('essay')">+ Yeni Deneme Ekle</button>
+            <div class="content-grid" id="essaysList"></div>
+        </div>
+
+        <div class="module-detail" id="projectsModule">
+            <div class="detail-header">
+                <h2 class="detail-title">🚀 Projeler</h2>
+                <button class="back-btn" onclick="backToModules()">← Geri Dön</button>
+            </div>
+            <button class="add-content-btn" onclick="addContent('project')">+ Yeni Proje Ekle</button>
+            <div class="content-grid" id="projectsList"></div>
+        </div>
+    </div>
+
+    <!-- Add Note Modal -->
+    <div class="modal-overlay" id="noteModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Yeni Not Ekle</h3>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Not Başlığı</label>
+                <input type="text" class="form-input" id="noteTitle" placeholder="Not başlığını girin...">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Not İçeriği</label>
+                <textarea class="form-textarea" id="noteContent" placeholder="Notunuzu buraya yazın..."></textarea>
+            </div>
+            <div class="alarm-section">
+                <div class="alarm-toggle">
+                    <div class="toggle-switch" id="alarmToggle" onclick="toggleAlarm()"></div>
+                    <span>Alarm Ekle</span>
+                </div>
+                <div class="alarm-datetime" id="alarmDateTime">
+                    <label class="form-label">Alarm Zamanı</label>
+                    <input type="datetime-local" class="form-input" id="alarmTime">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeNoteModal()">İptal</button>
+                <button class="btn-primary" onclick="saveNote()">Kaydet</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alarm Notification -->
+    <div class="alarm-notification" id="alarmNotification">
+        <div class="alarm-notification-header">
+            <span>⏰</span>
+            <span>ALARM!</span>
+        </div>
+        <div class="alarm-notification-text" id="alarmText"></div>
+        <button class="alarm-close-btn" onclick="closeAlarm()">Tamam</button>
+    </div>
+
+    <script>
+        // Data Storage
+        let notes = JSON.parse(localStorage.getItem('myNotes')) || [];
+        let poems = JSON.parse(localStorage.getItem('myPoems')) || [];
+        let books = JSON.parse(localStorage.getItem('myBooks')) || [];
+        let songs = JSON.parse(localStorage.getItem('mySongs')) || [];
+        let essays = JSON.parse(localStorage.getItem('myEssays')) || [];
+        let projects = JSON.parse(localStorage.getItem('myProjects')) || [];
+        let currentTab = 'active';
+        let alarmInterval;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCounts();
+            renderNotes();
+            startAlarmChecker();
+        });
+
+        // Module Navigation
+        function openModule(module) {
+            document.getElementById('modulesGrid').style.display = 'none';
+            document.getElementById(module + 'Module').classList.add('active');
+
+            if (module === 'notes') {
+                renderNotes();
+            } else {
+                renderContent(module);
+            }
+        }
+
+        function backToModules() {
+            document.getElementById('modulesGrid').style.display = 'grid';
+            document.querySelectorAll('.module-detail').forEach(el => {
+                el.classList.remove('active');
+            });
+            updateCounts();
+        }
+
+        function updateCounts() {
+            document.getElementById('notesCount').textContent = notes.filter(n => !n.completed).length;
+            document.getElementById('poemsCount').textContent = poems.length;
+            document.getElementById('booksCount').textContent = books.length;
+            document.getElementById('songsCount').textContent = songs.length;
+            document.getElementById('essaysCount').textContent = essays.length;
+            document.getElementById('projectsCount').textContent = projects.length;
+        }
+
+        // Note Functions
+        function openNoteModal() {
+            document.getElementById('noteModal').classList.add('active');
+            document.getElementById('noteTitle').value = '';
+            document.getElementById('noteContent').value = '';
+            document.getElementById('alarmToggle').classList.remove('active');
+            document.getElementById('alarmDateTime').classList.remove('show');
+            document.getElementById('alarmTime').value = '';
+        }
+
+        function closeNoteModal() {
+            document.getElementById('noteModal').classList.remove('active');
+        }
+
+        function toggleAlarm() {
+            const toggle = document.getElementById('alarmToggle');
+            const dateTime = document.getElementById('alarmDateTime');
+            toggle.classList.toggle('active');
+            dateTime.classList.toggle('show');
+        }
+
+        function saveNote() {
+            const title = document.getElementById('noteTitle').value.trim();
+            const content = document.getElementById('noteContent').value.trim();
+            const hasAlarm = document.getElementById('alarmToggle').classList.contains('active');
+            const alarmTime = document.getElementById('alarmTime').value;
+
+            if (!title || !content) {
+                alert('Lütfen başlık ve içerik girin!');
+                return;
+            }
+
+            const note = {
+                id: Date.now(),
+                title: title,
+                content: content,
+                createdAt: new Date().toLocaleString('tr-TR'),
+                completed: false,
+                hasAlarm: hasAlarm,
+                alarmTime: hasAlarm ? alarmTime : null,
+                alarmTriggered: false
+            };
+
+            notes.push(note);
+            localStorage.setItem('myNotes', JSON.stringify(notes));
+            closeNoteModal();
+            renderNotes();
+            updateCounts();
+        }
+
+        function renderNotes() {
+            const activeContainer = document.getElementById('activeNotes');
+            const completedContainer = document.getElementById('completedNotes');
+
+            activeContainer.innerHTML = '';
+            completedContainer.innerHTML = '';
+
+            const activeNotes = notes.filter(n => !n.completed);
+            const completedNotes = notes.filter(n => n.completed);
+
+            if (activeNotes.length === 0) {
+                activeContainer.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📝</div>
+                        <h3>Henüz not yok</h3>
+                        <p>Yeni bir not eklemek için "Yeni Not Ekle" butonuna tıklayın</p>
+                    </div>
+                `;
+            } else {
+                activeNotes.forEach(note => {
+                    const noteCard = createNoteCard(note);
+                    activeContainer.appendChild(noteCard);
+                });
+            }
+
+            if (completedNotes.length === 0) {
+                completedContainer.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">✅</div>
+                        <h3>Tamamlanan not yok</h3>
+                        <p>Tamamlanan notlar burada görünecek</p>
+                    </div>
+                `;
+            } else {
+                completedNotes.forEach(note => {
+                    const noteCard = createNoteCard(note);
+                    completedContainer.appendChild(noteCard);
+                });
+            }
+        }
+
+        function createNoteCard(note) {
+            const div = document.createElement('div');
+            div.className = `note-card ${note.completed ? 'completed' : ''} ${note.hasAlarm ? 'has-alarm' : ''}`;
+
+            let alarmHtml = '';
+            if (note.hasAlarm && note.alarmTime && !note.completed) {
+                const alarmDate = new Date(note.alarmTime);
+                alarmHtml = `
+                    <div class="note-alarm">
+                        <span>⏰</span>
+                        <span>${alarmDate.toLocaleString('tr-TR')}</span>
+                    </div>
+                `;
+            }
+
+            div.innerHTML = `
+                <div class="note-header">
+                    <div class="note-title">${note.title}</div>
+                    <div class="note-time">${note.createdAt}</div>
+                </div>
+                <div class="note-content">${note.content}</div>
+                ${alarmHtml}
+                <div class="note-actions">
+                    ${!note.completed ? `
+                        <button class="action-btn complete-btn" onclick="completeNote(${note.id})">
+                            <span>✓</span> Tamamlandı
+                        </button>
+                    ` : `
+                        <span class="completed-badge">
+                            <span>✓</span> Tamamlandı
+                        </span>
+                    `}
+                    <button class="action-btn delete-btn" onclick="deleteNote(${note.id})">
+                        <span>🗑</span> Sil
+                    </button>
+                </div>
+            `;
+
+            return div;
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            if (tab === 'active') {
+                document.getElementById('activeNotes').style.display = 'grid';
+                document.getElementById('completedNotes').style.display = 'none';
+            } else {
+                document.getElementById('activeNotes').style.display = 'none';
+                document.getElementById('completedNotes').style.display = 'grid';
+            }
+        }
+
+        function completeNote(id) {
+            const note = notes.find(n => n.id === id);
+            if (note) {
+                note.completed = true;
+                localStorage.setItem('myNotes', JSON.stringify(notes));
+                renderNotes();
+                updateCounts();
+            }
+        }
+
+        function deleteNote(id) {
+            if (confirm('Bu notu silmek istediğinize emin misiniz?')) {
+                notes = notes.filter(n => n.id !== id);
+                localStorage.setItem('myNotes', JSON.stringify(notes));
+                renderNotes();
+                updateCounts();
+            }
+        }
+
+        // Alarm System
+        function startAlarmChecker() {
+            alarmInterval = setInterval(checkAlarms, 1000);
+        }
+
+        function checkAlarms() {
+            const now = new Date();
+            notes.forEach(note => {
+                if (note.hasAlarm && note.alarmTime && !note.completed && !note.alarmTriggered) {
+                    const alarmDate = new Date(note.alarmTime);
+                    if (now >= alarmDate) {
+                        triggerAlarm(note);
+                    }
+                }
+            });
+        }
+
+        function triggerAlarm(note) {
+            note.alarmTriggered = true;
+            localStorage.setItem('myNotes', JSON.stringify(notes));
+
+            // Play sound
+            playAlarmSound();
+
+            // Show notification
+            document.getElementById('alarmText').textContent = `"${note.title}" notu için alarm zamanı geldi!`;
+            document.getElementById('alarmNotification').classList.add('active');
+        }
+
+        function playAlarmSound() {
+            // Create oscillator for beep sound
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                oscillator.frequency.value = 800;
+                oscillator.type = 'sine';
+
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.5);
+
+                // Repeat 3 times
+                setTimeout(() => {
+                    const osc2 = audioContext.createOscillator();
+                    const gain2 = audioContext.createGain();
+                    osc2.connect(gain2);
+                    gain2.connect(audioContext.destination);
+                    osc2.frequency.value = 800;
+                    osc2.type = 'sine';
+                    gain2.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gain2.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                    osc2.start(audioContext.currentTime);
+                    osc2.stop(audioContext.currentTime + 0.5);
+                }, 600);
+
+                setTimeout(() => {
+                    const osc3 = audioContext.createOscillator();
+                    const gain3 = audioContext.createGain();
+                    osc3.connect(gain3);
+                    gain3.connect(audioContext.destination);
+                    osc3.frequency.value = 800;
+                    osc3.type = 'sine';
+                    gain3.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gain3.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                    osc3.start(audioContext.currentTime);
+                    osc3.stop(audioContext.currentTime + 0.5);
+                }, 1200);
+            } catch (e) {
+                console.log('Audio play failed:', e);
+            }
+        }
+
+        function closeAlarm() {
+            document.getElementById('alarmNotification').classList.remove('active');
+        }
+
+        // Other Modules Content Management
+        function addContent(type) {
+            const title = prompt('Başlık girin:');
+            if (!title) return;
+
+            const content = prompt('İçerik girin:');
+            if (!content) return;
+
+            const item = {
+                id: Date.now(),
+                title: title,
+                content: content,
+                createdAt: new Date().toLocaleString('tr-TR')
+            };
+
+            switch(type) {
+                case 'poem':
+                    poems.push(item);
+                    localStorage.setItem('myPoems', JSON.stringify(poems));
+                    break;
+                case 'book':
+                    books.push(item);
+                    localStorage.setItem('myBooks', JSON.stringify(books));
+                    break;
+                case 'song':
+                    songs.push(item);
+                    localStorage.setItem('mySongs', JSON.stringify(songs));
+                    break;
+                case 'essay':
+                    essays.push(item);
+                    localStorage.setItem('myEssays', JSON.stringify(essays));
+                    break;
+                case 'project':
+                    projects.push(item);
+                    localStorage.setItem('myProjects', JSON.stringify(projects));
+                    break;
+            }
+
+            renderContent(type + 's');
+            updateCounts();
+        }
+
+        function renderContent(type) {
+            const containerId = type + 'List';
+            const container = document.getElementById(containerId);
+            let items = [];
+
+            switch(type) {
+                case 'poems': items = poems; break;
+                case 'books': items = books; break;
+                case 'songs': items = songs; break;
+                case 'essays': items = essays; break;
+                case 'projects': items = projects; break;
+            }
+
+            container.innerHTML = '';
+
+            if (items.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1/-1;">
+                        <div class="empty-state-icon">📭</div>
+                        <h3>Henüz içerik yok</h3>
+                        <p>Yeni bir içerik eklemek için butona tıklayın</p>
+                    </div>
+                `;
+            } else {
+                items.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = 'content-card';
+                    card.innerHTML = `
+                        <h3>${item.title}</h3>
+                        <p>${item.content}</p>
+                        <small style="color: #94a3b8;">${item.createdAt}</small>
+                        <br><br>
+                        <button onclick="deleteContent('${type}', ${item.id})" style="background: #fee2e2; color: #991b1b; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer;">Sil</button>
+                    `;
+                    container.appendChild(card);
+                });
+            }
+        }
+
+        function deleteContent(type, id) {
+            if (!confirm('Silmek istediğinize emin misiniz?')) return;
+
+            switch(type) {
+                case 'poems':
+                    poems = poems.filter(p => p.id !== id);
+                    localStorage.setItem('myPoems', JSON.stringify(poems));
+                    break;
+                case 'books':
+                    books = books.filter(b => b.id !== id);
+                    localStorage.setItem('myBooks', JSON.stringify(books));
+                    break;
+                case 'songs':
+                    songs = songs.filter(s => s.id !== id);
+                    localStorage.setItem('mySongs', JSON.stringify(songs));
+                    break;
+                case 'essays':
+                    essays = essays.filter(e => e.id !== id);
+                    localStorage.setItem('myEssays', JSON.stringify(essays));
+                    break;
+                case 'projects':
+                    projects = projects.filter(p => p.id !== id);
+                    localStorage.setItem('myProjects', JSON.stringify(projects));
+                    break;
+            }
+
+            renderContent(type);
+            updateCounts();
+        }
+
+        // Close modal on outside click
+        document.getElementById('noteModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeNoteModal();
+            }
+        });
+    </script>
+</body>
+</html>
